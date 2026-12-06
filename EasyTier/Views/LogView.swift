@@ -21,7 +21,7 @@ struct LogView<Manager: NetworkExtensionManagerProtocol>: View {
     @State private var exportErrorMessage: TextItem?
     
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             VStack(alignment: .leading) {
                 // Log Content
                 ScrollView {
@@ -30,7 +30,7 @@ struct LogView<Manager: NetworkExtensionManagerProtocol>: View {
                             ForEach(tailer.logContent) { line in
                                 Text(line.text)
                                     .font(.system(.footnote, design: .monospaced))
-                                    .textSelection(.enabled)
+                                    .compatTextSelection()
                             }
                             Text("").id(bottomID)
                         }
@@ -57,7 +57,7 @@ struct LogView<Manager: NetworkExtensionManagerProtocol>: View {
                         }
                     }) {
                         Image(systemName: "trash")
-                    }.tint(.red)
+                    }.compatTint(.red)
                 }
                 ToolbarItem(placement: ToolbarTrailing) {
                     Button(action: {

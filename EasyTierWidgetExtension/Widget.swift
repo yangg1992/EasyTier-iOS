@@ -74,7 +74,7 @@ struct VPNStatusProvider: TimelineProvider {
     }
 
     private func fetchProfileName(options: EasyTierOptions? = nil) -> String {
-        if (options ?? getOptions())?.mode == .web { return String(localized: "web_management.title") }
+        if (options ?? getOptions())?.mode == .web { return NSLocalizedString("web_management.title", comment: "") }
         let defaults = UserDefaults(suiteName: APP_GROUP_ID)
         return defaults?.string(forKey: "selectedProfileName") ?? ""
     }
@@ -144,16 +144,16 @@ struct VPNStatusWidgetView: View {
                     } else {
                         Button(text) {
                             Task {
-                                _ = try? await ToggleVPNConnectionIntent().perform()
+                                try? await toggleVPNConnection()
                             }
                         }
                     }
                 }
                 .lineLimit(1)
                 .controlSize(family == .systemSmall ? .small : .regular)
-                .tint(entry.isConnected ? Color.red : Color.accentColor)
+                .compatTint(entry.isConnected ? Color.red : Color.accentColor)
                 .buttonStyle(.borderedProminent)
-                .widgetAccentable()
+                .compatWidgetAccentable()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -174,23 +174,29 @@ struct EasyTierStatusWidget: Widget {
     }
 }
 
+/// Shared VPN toggle logic, usable without App Intents (iOS 15 fallback).
+func toggleVPNConnection() async throws {
+    let managers = try await NETunnelProviderManager.loadAllFromPreferences()
+    guard let manager = resolveTunnelManager(from: managers) else {
+        throw TunnelManagerError.unavailable
+    }
+
+    let isConnected = [.connecting, .connected, .reasserting].contains(manager.connection.status)
+    if isConnected {
+        manager.connection.stopVPNTunnel()
+    } else {
+        try await connectWithManager(manager)
+    }
+
+    WidgetCenter.shared.reloadTimelines(ofKind: "\(APP_BUNDLE_ID).widget")
+}
+
+@available(iOS 16.0, macOS 13.0, *)
 struct ToggleVPNConnectionIntent: AppIntent {
     static let title: LocalizedStringResource = "toggle_vpn"
 
     func perform() async throws -> some IntentResult {
-        let managers = try await NETunnelProviderManager.loadAllFromPreferences()
-        guard let manager = resolveTunnelManager(from: managers) else {
-            throw TunnelManagerError.unavailable
-        }
-
-        let isConnected = [.connecting, .connected, .reasserting].contains(manager.connection.status)
-        if isConnected {
-            manager.connection.stopVPNTunnel()
-        } else {
-            try await connectWithManager(manager)
-        }
-
-        WidgetCenter.shared.reloadTimelines(ofKind: "\(APP_BUNDLE_ID).widget")
+        try await toggleVPNConnection()
         return .result()
     }
 }
@@ -200,6 +206,26 @@ extension View {
     func widgetBackgroundStyle() -> some View {
         if #available(iOS 17.0, macOS 14.0, *) {
             self.containerBackground(.fill.tertiary, for: .widget)
+        } else {
+            self
+        }
+    }
+
+    /// `View.tint(_:)` (iOS 16+) with an `accentColor(_:)` fallback on iOS 15.
+    @ViewBuilder
+    func compatTint(_ color: Color) -> some View {
+        if #available(iOS 16.0, macOS 13.0, *) {
+            self.tint(color)
+        } else {
+            self.accentColor(color)
+        }
+    }
+
+    /// `View.widgetAccentable()` (iOS 16+); no-op on iOS 15.
+    @ViewBuilder
+    func compatWidgetAccentable(_ isAccentable: Bool = true) -> some View {
+        if #available(iOS 16.0, macOS 13.0, *) {
+            self.widgetAccentable(isAccentable)
         } else {
             self
         }

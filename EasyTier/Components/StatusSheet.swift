@@ -7,7 +7,7 @@ struct NetworkSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if let settings {
                     if let ipv4 = settings.ipv4 {
@@ -64,7 +64,7 @@ struct NetworkSettingsSheet: View {
 
                     if let mtu = settings.mtu {
                         Section("mtu") {
-                            LabeledContent("mtu", value: String(mtu))
+                            CompatLabeledContent("mtu", value: String(mtu))
                         }
                     }
                 } else {
@@ -74,10 +74,10 @@ struct NetworkSettingsSheet: View {
                     }
                 }
             }
-            .textSelection(.enabled)
+            .compatTextSelection()
             .navigationTitle("network_settings")
             .adaptiveNavigationBarTitleInline()
-            .formStyle(.grouped)
+            .compatGroupedFormStyle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -91,8 +91,8 @@ struct NetworkSettingsSheet: View {
     }
 
     private func labeledLines(_ label: LocalizedStringKey, values: [String]) -> some View {
-        LabeledContent(label) {
-            Text(values.isEmpty ? String(localized: "not_available") : values.joined(separator: "\n"))
+        CompatLabeledContent(label) {
+            Text(values.isEmpty ? NSLocalizedString("not_available", comment: "") : values.joined(separator: "\n"))
         }
     }
 
@@ -115,7 +115,7 @@ struct NetworkSettingsSheet: View {
 
     private func formatMatchDomains(_ domains: [String]) -> [String] {
         domains.map { domain in
-            domain.isEmpty ? String(localized: "all_domains") : domain
+            domain.isEmpty ? NSLocalizedString("all_domains", comment: "") : domain
         }
     }
 
@@ -163,41 +163,41 @@ struct PeerConnDetailSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if let pair {
                     Section("peer") {
-                        LabeledContent("hostname", value: pair.route.hostname)
-                        LabeledContent("peer_id", value: String(pair.route.peerId))
+                        CompatLabeledContent("hostname", value: pair.route.hostname)
+                        CompatLabeledContent("peer_id", value: String(pair.route.peerId))
                         if let ipv4 = pair.route.ipv4Addr {
-                            LabeledContent("ipv4_addr", value: ipv4.description)
+                            CompatLabeledContent("ipv4_addr", value: ipv4.description)
                         }
                         if let ipv6 = pair.route.ipv6Addr {
-                            LabeledContent("ipv6_addr", value: ipv6.description)
+                            CompatLabeledContent("ipv6_addr", value: ipv6.description)
                         }
-                        LabeledContent("inst_id", value: String(pair.route.instId))
-                        LabeledContent("version", value: String(pair.route.version))
-                        LabeledContent("next_hop_peer_id", value: String(pair.route.nextHopPeerId))
-                        LabeledContent("cost", value: String(pair.route.cost))
-                        LabeledContent("path_latency", value: latencyValueString(pair.route.pathLatency))
+                        CompatLabeledContent("inst_id", value: String(pair.route.instId))
+                        CompatLabeledContent("version", value: String(pair.route.version))
+                        CompatLabeledContent("next_hop_peer_id", value: String(pair.route.nextHopPeerId))
+                        CompatLabeledContent("cost", value: String(pair.route.cost))
+                        CompatLabeledContent("path_latency", value: latencyValueString(pair.route.pathLatency))
                         if let nextHopLatencyFirst = pair.route.nextHopPeerIdLatencyFirst {
-                            LabeledContent("next_hop_peer_id_latency_first", value: String(nextHopLatencyFirst))
+                            CompatLabeledContent("next_hop_peer_id_latency_first", value: String(nextHopLatencyFirst))
                         }
                         if let costLatencyFirst = pair.route.costLatencyFirst {
-                            LabeledContent("cost_latency_first", value: String(costLatencyFirst))
+                            CompatLabeledContent("cost_latency_first", value: String(costLatencyFirst))
                         }
                         if let pathLatencyLatencyFirst = pair.route.pathLatencyLatencyFirst {
-                            LabeledContent("path_latency_latency_first", value: latencyValueString(pathLatencyLatencyFirst))
+                            CompatLabeledContent("path_latency_latency_first", value: latencyValueString(pathLatencyLatencyFirst))
                         }
                         if let featureFlags = pair.route.featureFlag {
-                            LabeledContent("feature_flag", value: featureFlagString(featureFlags))
+                            CompatLabeledContent("feature_flag", value: featureFlagString(featureFlags))
                         }
                         if let peerInfo = pair.peer {
                             if let defaultConnId = peerInfo.defaultConnId {
-                                LabeledContent("default_conn_id", value: uuidString(defaultConnId))
+                                CompatLabeledContent("default_conn_id", value: uuidString(defaultConnId))
                             }
                             if !peerInfo.directlyConnectedConns.isEmpty {
-                                LabeledContent(
+                                CompatLabeledContent(
                                     "directly_connected_conns",
                                     value: peerInfo.directlyConnectedConns.map(uuidString).sorted().joined(separator: "\n")
                                 )
@@ -221,29 +221,29 @@ struct PeerConnDetailSheet: View {
                     } else {
                         ForEach(conns, id: \.connId) { conn in
                             Section("connection_\(conn.connId)") {
-                                LabeledContent("peer_id", value: String(conn.peerId))
-                                LabeledContent("role", value: conn.isClient ? "Client" : "Server")
-                                LabeledContent("loss_rate", value: percentString(conn.lossRate))
-                                LabeledContent("closed", value: triState(conn.isClosed))
+                                CompatLabeledContent("peer_id", value: String(conn.peerId))
+                                CompatLabeledContent("role", value: conn.isClient ? "Client" : "Server")
+                                CompatLabeledContent("loss_rate", value: percentString(conn.lossRate))
+                                CompatLabeledContent("closed", value: triState(conn.isClosed))
 
-                                LabeledContent("features", value: conn.features.isEmpty ? "None" : conn.features.joined(separator: ", "))
+                                CompatLabeledContent("features", value: conn.features.isEmpty ? "None" : conn.features.joined(separator: ", "))
 
                                 if let tunnel = conn.tunnel {
-                                    LabeledContent("tunnel_type", value: tunnel.tunnelType.uppercased())
+                                    CompatLabeledContent("tunnel_type", value: tunnel.tunnelType.uppercased())
                                     if let localAddr = tunnel.localAddr {
-                                        LabeledContent("local_addr", value: localAddr.url)
+                                        CompatLabeledContent("local_addr", value: localAddr.url)
                                     }
                                     if let remoteAddr = tunnel.remoteAddr {
-                                        LabeledContent("remote_addr", value: remoteAddr.url)
+                                        CompatLabeledContent("remote_addr", value: remoteAddr.url)
                                     }
                                 }
 
                                 if let stats = conn.stats {
-                                    LabeledContent("rx_bytes", value: formatBytes(stats.rxBytes))
-                                    LabeledContent("tx_bytes", value: formatBytes(stats.txBytes))
-                                    LabeledContent("rx_packets", value: String(stats.rxPackets))
-                                    LabeledContent("tx_packets", value: String(stats.txPackets))
-                                    LabeledContent("latency", value: latencyString(stats.latencyUs))
+                                    CompatLabeledContent("rx_bytes", value: formatBytes(stats.rxBytes))
+                                    CompatLabeledContent("tx_bytes", value: formatBytes(stats.txBytes))
+                                    CompatLabeledContent("rx_packets", value: String(stats.rxPackets))
+                                    CompatLabeledContent("tx_packets", value: String(stats.txPackets))
+                                    CompatLabeledContent("latency", value: latencyString(stats.latencyUs))
                                 }
                             }
                         }
@@ -255,10 +255,10 @@ struct PeerConnDetailSheet: View {
                     }
                 }
             }
-            .textSelection(.enabled)
+            .compatTextSelection()
             .navigationTitle("peer_details")
             .adaptiveNavigationBarTitleInline()
-            .formStyle(.grouped)
+            .compatGroupedFormStyle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -318,17 +318,17 @@ struct NodeInfoSheet: View {
     }
     
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if let nodeInfo {
                     Section("general") {
-                        LabeledContent("hostname", value: nodeInfo.hostname)
+                        CompatLabeledContent("hostname", value: nodeInfo.hostname)
                         if let peerID = nodeInfo.peerID {
-                            LabeledContent("peer_id", value: String(peerID))
+                            CompatLabeledContent("peer_id", value: String(peerID))
                         }
-                        LabeledContent("version", value: nodeInfo.version)
+                        CompatLabeledContent("version", value: nodeInfo.version)
                         if let virtualIPv4 = nodeInfo.virtualIPv4 {
-                            LabeledContent("virtual_ipv4", value: virtualIPv4.description)
+                            CompatLabeledContent("virtual_ipv4", value: virtualIPv4.description)
                         }
                     }
                 } else {
@@ -337,10 +337,10 @@ struct NodeInfoSheet: View {
                     }
                 }
             }
-            .textSelection(.enabled)
+            .compatTextSelection()
             .navigationTitle("node_information")
             .adaptiveNavigationBarTitleInline()
-            .formStyle(.grouped)
+            .compatGroupedFormStyle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -363,12 +363,12 @@ struct IPInfoSheet: View {
     }
     
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if let nodeInfo {
                     if let virtualIPv4 = nodeInfo.virtualIPv4 {
                         Section("general") {
-                            LabeledContent("virtual_ipv4", value: virtualIPv4.description)
+                            CompatLabeledContent("virtual_ipv4", value: virtualIPv4.description)
                         }
                     }
                     
@@ -376,10 +376,10 @@ struct IPInfoSheet: View {
                         if ips.publicIPv4 != nil || ips.publicIPv6 != nil {
                             Section("ip_information") {
                                 if let publicIPv4 = ips.publicIPv4 {
-                                    LabeledContent("public_ipv4", value: publicIPv4.description)
+                                    CompatLabeledContent("public_ipv4", value: publicIPv4.description)
                                 }
                                 if let publicIPv6 = ips.publicIPv6 {
-                                    LabeledContent("public_ipv6", value: publicIPv6.description)
+                                    CompatLabeledContent("public_ipv6", value: publicIPv6.description)
                                 }
                             }
                         }
@@ -412,10 +412,10 @@ struct IPInfoSheet: View {
                     }
                 }
             }
-            .textSelection(.enabled)
+            .compatTextSelection()
             .navigationTitle("ip_information")
             .adaptiveNavigationBarTitleInline()
-            .formStyle(.grouped)
+            .compatGroupedFormStyle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -438,25 +438,25 @@ struct StunInfoSheet: View {
     }
     
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if let stunInfo {
                     Section("nat_types") {
-                        LabeledContent("udp_nat_type") {
+                        CompatLabeledContent("udp_nat_type") {
                             Text(stunInfo.udpNATType.description)
                         }
-                        LabeledContent("tcp_nat_type") {
+                        CompatLabeledContent("tcp_nat_type") {
                             Text(stunInfo.tcpNATType.description)
                         }
                     }
                     
                     Section("details") {
-                        LabeledContent("last_update", value: formatDate(stunInfo.lastUpdateTime))
+                        CompatLabeledContent("last_update", value: formatDate(stunInfo.lastUpdateTime))
                         if let minPort = stunInfo.minPort {
-                            LabeledContent("min_port", value: String(minPort))
+                            CompatLabeledContent("min_port", value: String(minPort))
                         }
                         if let maxPort = stunInfo.maxPort {
-                            LabeledContent("max_port", value: String(maxPort))
+                            CompatLabeledContent("max_port", value: String(maxPort))
                         }
                     }
                     
@@ -476,8 +476,8 @@ struct StunInfoSheet: View {
             }
             .navigationTitle("stun_information")
             .adaptiveNavigationBarTitleInline()
-            .textSelection(.enabled)
-            .formStyle(.grouped)
+            .compatTextSelection()
+            .compatGroupedFormStyle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {

@@ -19,7 +19,7 @@ struct WebManagementEditView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("web_management.server.placeholder") {
+                CompatLabeledContent("web_management.server.placeholder") {
                     TextField(
                         "tcp://et-web.console.easytier.net:22020/your_token",
                         text: $server,
@@ -31,7 +31,7 @@ struct WebManagementEditView: View {
                     .adaptiveNoTextInputAutocapitalization()
                     .autocorrectionDisabled()
                 }
-                LabeledContent("hostname") {
+                CompatLabeledContent("hostname") {
                     TextField(
                         "common_text.default",
                         text: $hostname,
@@ -55,14 +55,14 @@ struct WebManagementEditView: View {
                     .help("web_management.machine_id.copy")
                 } label: {
                     Text(machineID).font(.system(.caption, design: .monospaced))
-                        .textSelection(.enabled)
+                        .compatTextSelection()
                 }
                 Button("web_management.machine_id.reset", role: .destructive) {
                     showResetMachineIDAlert = true
                 }
             }
         }
-        .formStyle(.grouped)
+        .compatGroupedFormStyle()
         .onChange(of: server) { _ in onSave() }
         .onChange(of: hostname) { _ in onSave() }
         .alert("web_management.machine_id.reset_confirm_title", isPresented: $showResetMachineIDAlert) {

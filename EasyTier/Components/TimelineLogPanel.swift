@@ -75,7 +75,7 @@ struct TimelineRow: View {
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
+                    .compatTextSelection()
             }
             .padding(.bottom, 24)
         }

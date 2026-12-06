@@ -55,6 +55,7 @@ extension EasyTierControlWidget {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 struct ToggleVPNIntent: SetValueIntent {
     static let title: LocalizedStringResource = "toggle_vpn"
 

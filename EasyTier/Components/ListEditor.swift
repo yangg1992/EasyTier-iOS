@@ -54,7 +54,7 @@ struct ListEditor<Element, RowContent>: View where Element: Identifiable, RowCon
                             } label: {
                                 Label(rowActionTitle, systemImage: rowActionSystemImage)
                             }
-                            .tint(rowActionTint)
+                            .compatTint(rowActionTint)
                         }
                 } else {
                     rowContent($item)
@@ -91,7 +91,7 @@ struct ListEditor<Element, RowContent>: View where Element: Identifiable, RowCon
                             }
                         } label: {
                             Label("delete", systemImage: "trash")
-                                .tint(.red)
+                                .compatTint(.red)
                         }
                     }
             }
@@ -104,7 +104,7 @@ struct ListEditor<Element, RowContent>: View where Element: Identifiable, RowCon
                 }
             }
             .buttonStyle(.borderless)
-            .tint(.accentColor)
+            .compatTint(.accentColor)
         }
 #endif
     }

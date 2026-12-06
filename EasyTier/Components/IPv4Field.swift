@@ -27,7 +27,7 @@ struct IPv4Field: View {
                     .labelsHidden()
                     .decimalKeyboardType()
                     .multilineTextAlignment(.trailing)
-                    .font(.body.monospaced())
+                    .font(Font.compatMono(.body))
             } else {
 #if os(iOS)
                 ForEach(0..<4, id: \.self) { index in
@@ -56,7 +56,7 @@ struct IPv4Field: View {
                         .numberKeyboardType()
                         .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: true, vertical: false)
-                        .font(.body.monospaced())
+                        .font(Font.compatMono(.body))
                 } else {
 #if os(iOS)
                     TextField("32", text: Binding(
@@ -68,7 +68,7 @@ struct IPv4Field: View {
                     .multilineTextAlignment(.center)
                     .frame(width: 40)
                     .focused($focusedField, equals: 4)
-                    .font(.body.monospaced())
+                    .font(Font.compatMono(.body))
 #endif
                 }
             }
@@ -96,7 +96,7 @@ struct IPv4Field: View {
         .multilineTextAlignment(.center)
         .frame(minWidth: 30, maxWidth: 45)
         .focused($focusedField, equals: index)
-        .font(.body.monospaced())
+        .font(Font.compatMono(.body))
     }
 #endif
     

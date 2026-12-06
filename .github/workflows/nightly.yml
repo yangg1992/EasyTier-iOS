@@ -18,6 +18,9 @@ env:
   BUILD_CONFIGURATION: Release
   IPA_NAME: EasyTier-nightly-trollstore.ipa
   TEAM_ID: M2G6355ZK7
+  # Keep the whole toolchain (Xcode + Rust/cargo via clang) on an iOS 15
+  # deployment target so the IPAs launch on iOS 15.x TrollStore devices.
+  IPHONEOS_DEPLOYMENT_TARGET: 15.0
 
 jobs:
   build-and-release:

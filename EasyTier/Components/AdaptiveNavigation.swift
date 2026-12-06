@@ -44,11 +44,11 @@ extension View {
         @ViewBuilder destination: @escaping () -> Destination
     ) -> some View {
         if #available(iOS 17.0, macOS 14.0, *) {
-            return self.navigationDestination(item: item) { _ in
+            return AnyView(self.navigationDestination(item: item) { _ in
                 destination()
-            }
-        } else {
-            return self.navigationDestination(
+            })
+        } else if #available(iOS 16.0, macOS 13.0, *) {
+            return AnyView(self.navigationDestination(
                 isPresented: Binding(
                     get: { item.wrappedValue != nil },
                     set: { isPresented in
@@ -59,8 +59,40 @@ extension View {
                 )
             ) {
                 destination()
-            }
+            })
+        } else {
+            // iOS 15: drive a hidden NavigationLink with an isActive binding.
+            let isActive = Binding<Bool>(
+                get: { item.wrappedValue != nil },
+                set: { newValue in
+                    if !newValue {
+                        item.wrappedValue = nil
+                    }
+                }
+            )
+            return AnyView(
+                self.background(
+                    NavigationLink(
+                        destination: LazyView(destination()),
+                        isActive: isActive
+                    ) {
+                        EmptyView()
+                    }
+                    .hidden()
+                )
+            )
         }
+    }
+}
+
+/// Defers building the destination view until the link is actually activated.
+private struct LazyView<Content: View>: View {
+    let build: () -> Content
+    init(_ build: @autoclosure @escaping () -> Content) {
+        self.build = build
+    }
+    var body: Content {
+        build()
     }
 }
 

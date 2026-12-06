@@ -58,17 +58,17 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
     }
 
     var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? String(localized: "not_available")
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? String(localized: "not_available")
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? NSLocalizedString("not_available", comment: "")
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? NSLocalizedString("not_available", comment: "")
         return "\(version) (\(build))"
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             AdaptiveNavigation(primaryColumn, secondaryColumn, showNav: $selectedPane)
                 .navigationTitle("settings")
                 .adaptiveNavigationBarTitleInline()
-                .scrollDismissesKeyboard(.immediately)
+                .compatScrollDismissesKeyboard()
         }
     }
     
@@ -82,7 +82,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             Form {
                 settingsContent
             }
-            .formStyle(.grouped)
+            .compatGroupedFormStyle()
 #endif
         }
         .alert(item: $settingsErrorMessage) { msg in
@@ -110,7 +110,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                             try await manager.setCoreVersion(.defaultVersion)
                         } catch {
                             await MainActor.run {
-                                settingsErrorMessage = .init(String(localized: "core_version_switch_failed"))
+                                settingsErrorMessage = .init(NSLocalizedString("core_version_switch_failed", comment: ""))
                             }
                         }
                     }
@@ -122,7 +122,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             Alert(
                 title: Text("profile_storage_conflict_title"),
                 message: Text(
-                    "\(conflict.fileName)\n\n\(String(localized: "profile_storage_conflict_message"))"
+                    "\(conflict.fileName)\n\n\(NSLocalizedString("profile_storage_conflict_message", comment: ""))"
                 ),
                 primaryButton: .destructive(Text("profile_storage_conflict_overwrite")) {
                     resolveProfileMigrationConflict(overwrite: true)
@@ -164,7 +164,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
     var settingsContent: some View {
         Group {
             Section("general") {
-                LabeledContent("status_refresh_rate") {
+                CompatLabeledContent("status_refresh_rate") {
                     HStack {
                         TextField(
                             "1.0",
@@ -205,7 +205,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                     }
                 }
                 .disabled(manager.status != .disconnected)
-                LabeledContent("log_max_size") {
+                CompatLabeledContent("log_max_size") {
                     HStack {
                         TextField(
                             "\(EasyTierOptions.defaultLogMaxSizeMB)",
@@ -226,7 +226,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                         logMaxSizeMB = 0
                     }
                 }
-                LabeledContent("log_preserved_lines") {
+                CompatLabeledContent("log_preserved_lines") {
                     TextField(
                         "1000",
                         value: $logPreservedLines,
@@ -253,7 +253,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                 }
 #if os(macOS)
                 .buttonStyle(.borderless)
-                .tint(.accentColor)
+                .compatTint(.accentColor)
 #endif
                 .disabled(isExporting || manager.status == .disconnected)
             } header: {
@@ -282,17 +282,17 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             .disabled(![.disconnected, .invalid].contains(manager.status))
 #if os(macOS)
             .buttonStyle(.borderless)
-            .tint(.red)
+            .compatTint(.red)
 #endif
 
             Section("about.title") {
-                LabeledContent("app") {
+                CompatLabeledContent("app") {
                     Text("EasyTier")
                 }
-                LabeledContent("version") {
+                CompatLabeledContent("version") {
                     Text(appVersion)
                 }
-                LabeledContent("core_version") {
+                CompatLabeledContent("core_version") {
                     Text(manager.coreVersion.detailedVersion)
                 }
                 Link("about.homepage", destination: URL(string: "https://github.com/EasyTier/EasyTier-iOS")!)
@@ -321,7 +321,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             
             You should have received a copy of the GNU General Public License along with this program. If not, see <http://www.gnu.org/licenses/>.
             """)
-                .font(.caption.monospaced())
+                .font(Font.compatMono(.caption))
             }
             Section("EasyTier") {
                 Text("""
@@ -390,7 +390,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
 
             If the Library as you received it specifies that a proxy can decide whether future versions of the GNU Lesser General Public License shall apply, that proxy's public statement of acceptance of any version is permanent authorization for you to choose that version for the Library.
             """)
-                .font(.caption.monospaced())
+                .font(Font.compatMono(.caption))
             }
             Section("TOMLKit") {
                 Text("""
@@ -404,7 +404,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
 
             THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             """)
-                .font(.caption.monospaced())
+                .font(Font.compatMono(.caption))
             }
         }
         .navigationTitle("about.license")
@@ -430,7 +430,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                 }
             } catch {
                 await MainActor.run {
-                    settingsErrorMessage = .init(String(localized: "export_failed"))
+                    settingsErrorMessage = .init(NSLocalizedString("export_failed", comment: ""))
                 }
             }
             await MainActor.run {
@@ -578,7 +578,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             } catch {
                 await MainActor.run {
                     manager.isAlwaysOnEnabled = !enabled
-                    settingsErrorMessage = .init(String(localized: "always_on_failed"))
+                    settingsErrorMessage = .init(NSLocalizedString("always_on_failed", comment: ""))
                 }
             }
             await MainActor.run {
@@ -598,9 +598,9 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
         let suffix: String
         switch version {
         case .stable:
-            suffix = String(localized: "core_version_stable")
+            suffix = NSLocalizedString("core_version_stable", comment: "")
         case .preview:
-            suffix = String(localized: "core_version_preview")
+            suffix = NSLocalizedString("core_version_preview", comment: "")
         }
         return "\(version.versionNumber) (\(suffix))"
     }
@@ -613,7 +613,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                 try await manager.setCoreVersion(version)
             } catch {
                 await MainActor.run {
-                    settingsErrorMessage = .init(String(localized: "core_version_switch_failed"))
+                    settingsErrorMessage = .init(NSLocalizedString("core_version_switch_failed", comment: ""))
                 }
             }
             await MainActor.run {
